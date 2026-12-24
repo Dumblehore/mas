@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Our Christmas Tree</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --paper: #f4efe6;
+            --paper-deep: #ebe3d5;
+            --paper-card: #f9f5ee;
+            --ink: #23201c;
+            --ink-soft: #5c554b;
+            --ink-faint: rgba(35, 32, 28, 0.16);
+            --pine-back: #243b2c;
+            --pine-mid: #2f4b38;
+            --pine-front: #3b5c45;
+            --crimson: #9e3128;
+            --ochre: #c88d32;
+            --terracotta: #a6573b;
+            --lamp-glow: rgba(247, 198, 108, 0);
+            --transition: 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body.lamps-on {
+            --paper: #191613;
+            --paper-deep: #221e19;
+            --paper-card: #26211c;
+            --ink: #efe7da;
+            --ink-soft: #b2a694;
+            --ink-faint: rgba(239, 231, 218, 0.16);
+            --pine-back: #17271d;
+            --pine-mid: #1f3527;
+            --pine-front: #284231;
+            --lamp-glow: rgba(255, 196, 98, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: 'IBM Plex Mono', monospace;
+            transition: background var(--transition), color var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* Tactile paper grain overlay */
+        .paper-grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 90;
+            opacity: 0.32;
+            mix-blend-mode: multiply;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+        }
+
+        body.lamps-on .paper-grain {
+            opacity: 0.14;
+            mix-blend-mode: screen;
+        }
+
+        /* Warm candlelit vignette when lamps are on */
+        .lamp-vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background: radial-gradient(circle at 50% 42%, var(--lamp-glow) 0%, transparent 62%);
+            transition: background var(--transition);
+        }
+
+        /* Opening Envelope Cover */
+        .envelope-cover {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: #ece4d6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .envelope-cover.opened {
+            opacity: 0;
+            transform: scale(1.04);
+            pointer-events: none;
+        }
+
+        .envelope-card {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            background: #f7f1e7;
+            border: 1px solid rgba(35, 32, 28, 0.22);
+            padding: 46px 32px 38px;
+            text-align: center;
+            box-shadow: 0 24px 55px rgba(35, 32, 28, 0.12);
+            color: #23201c;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 110px;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .envelope-flap svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .envelope-kicker {
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #6b6257;
+            margin-top: 38px;
+        }
+
+        .envelope-title {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(2rem, 7vw, 2.7rem);
+            font-weight: 400;
+            margin: 12px 0 8px;
+            line-height: 1.05;
+        }
+
+        .envelope-sub {
+            font-family: 'Caveat', cursive;
+            font-size: 1.35rem;
+            color: #5a5248;
+            margin: 0 0 28px;
+        }
+
+        .wax-seal-btn {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            border: 1px solid rgba(72, 16, 12, 0.45);
+            background: radial-gradient(circle at 32% 30%, #b94035, #89251d 72%, #6d1b15 100%);
+            color: #f4e6d8;
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.05rem;
+            font-style: italic;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(109, 27, 21, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.22);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .wax-seal-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .wax-seal-btn:active {
+            transform: scale(0.95);
+        }
+
+        .envelope-hint {
+            margin-top: 14px;
+            font-size: 10px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #7c7266;
+        }
+
+        /* Main App Layout */
+        .app {
+            position: relative;
+            z-index: 2;
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 18px 16px 42px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+
+        @media (min-width: 820px) {
+            .app {
+                grid-template-columns: 1.15fr 0.85fr;
+                align-items: start;
+                padding: 26px 24px 48px;
+            }
+        }
+
+        header.topbar {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--ink-faint);
+        }
+
+        .brand-title {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(1.85rem, 5vw, 2.55rem);
+            font-weight: 400;
+            margin: 0;
+            line-height: 1;
+        }
+
+        .brand-sub {
+            font-family: 'Caveat', cursive;
+            font-size: 1.25rem;
+            color: var(--ink-soft);
+            margin-left: 10px;
+        }
+
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .ink-btn {
+            appearance: none;
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--ink-faint);
+            padding: 7px 12px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+        }
+
+        .ink-btn:hover {
+            border-color: var(--ink);
+        }
+
+        .ink-btn.active {
+            background: var(--ink);
+            color: var(--paper);
+            border-color: var(--ink);
+        }
+
+        .ink-btn.accent {
+            border-color: var(--crimson);
+            color: var(--crimson);
+        }
+
+        body.lamps-on .ink-btn.accent {
+            border-color: #d96b5c;
+            color: #e88b7d;
+        }
+
+        .ink-btn.accent.active {
+            background: var(--crimson);
+            color: #f7f1e7;
+        }
+
+        /* Stage */
+        .stage-wrap {
+            position: relative;
+            background: var(--paper-card);
+            border: 1px solid var(--ink-faint);
+            padding: 14px 10px 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background var(--transition), border-color var(--transition);
+        }
+
+        .stage-status {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+            padding: 0 8px 6px;
+        }
+
+        .tree-canvas-box {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            aspect-ratio: 420 / 540;
+            touch-action: none;
+        }
+
+        svg#treeSvg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            overflow: visible;
+        }
+
+        /* Swaying ornaments */
+        .placed-ornament {
+            cursor: grab;
+            transition: opacity 0.25s ease;
+        }
+
+        .placed-ornament:active {
+            cursor: grabbing;
+        }
+
+        .placed-ornament.just-placed .orn-sway {
+            animation: gentleSway 1.5s ease-out;
+        }
+
+        .placed-ornament.flicking {
+            transition: transform 0.32s ease-in, opacity 0.32s ease-in;
+            opacity: 0;
+        }
+
+        @keyframes gentleSway {
+            0% {
+                transform: rotate(-9deg);
+            }
+
+            35% {
+                transform: rotate(6deg);
+            }
+
+            65% {
+                transform: rotate(-3deg);
+            }
+
+            100% {
+                transform: rotate(0deg);
+            }
+        }
+
+        @keyframes bulbTwinkle {
+
+            0%,
+            100% {
+                opacity: 0.72;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .fairy-bulb.lit {
+            animation: bulbTwinkle 2.6s ease-in-out infinite;
+        }
+
+        /* Floating Micro-controls for Selected Ornament */
+        .micro-bar {
+            display: none;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 8px 10px;
+            border: 1px dashed var(--ink-faint);
+            background: var(--paper);
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .micro-bar.visible {
+            display: flex;
+        }
+
+        .micro-bar .ink-btn {
+            padding: 5px 9px;
+            font-size: 10px;
+        }
+
+        /* Right Panel: Linen Ornament Tray */
+        .tray-panel {
+            background: var(--paper-card);
+            border: 1px solid var(--ink-faint);
+            padding: 18px 16px;
+            transition: background var(--transition), border-color var(--transition);
+        }
+
+        .section-kicker {
+            font-size: 10px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+            margin: 0 0 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ornament-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        @media (min-width: 820px) {
+            .ornament-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+        }
+
+        .tray-item {
+            border: 1px solid var(--ink-faint);
+            background: var(--paper);
+            padding: 8px 4px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: grab;
+            touch-action: none;
+            transition: border-color 0.2s, transform 0.15s;
+        }
+
+        .tray-item:hover {
+            border-color: var(--ink);
+            transform: translateY(-1px);
+        }
+
+        .tray-item svg {
+            width: 34px;
+            height: 34px;
+            pointer-events: none;
+        }
+
+        .tray-item span {
+            font-size: 9px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+            text-align: center;
+            line-height: 1.1;
+            pointer-events: none;
+        }
+
+        .tools-block {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--ink-faint);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .tool-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .helper-note {
+            font-size: 11px;
+            line-height: 1.5;
+            color: var(--ink-soft);
+            margin: 2px 0 0;
+        }
+
+        .whisper-toast {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%) translateY(18px);
+            background: var(--ink);
+            color: var(--paper);
+            padding: 9px 16px;
+            font-size: 11px;
+            letter-spacing: 0.05em;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 95;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            max-width: 90vw;
+            text-align: center;
+        }
+
+        .whisper-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Drag Ghost for dragging from tray */
+        .drag-ghost {
+            position: fixed;
+            z-index: 99;
+            pointer-events: none;
+            width: 58px;
+            height: 58px;
+            transform: translate(-50%, -50%);
+            filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.28));
+        }
+
+        /* Modal for Writing Tags */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 85;
+            background: rgba(20, 17, 14, 0.62);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .paper-note {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            background: #f8f2e8;
+            color: #23201c;
+            border: 1px solid rgba(35, 32, 28, 0.22);
+            padding: 30px 26px 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+        }
+
+        .washi-tape {
+            position: absolute;
+            top: -11px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-1.5deg);
+            width: 94px;
+            height: 22px;
+            background: rgba(208, 184, 142, 0.72);
+            border-left: 1px dashed rgba(35, 32, 28, 0.18);
+            border-right: 1px dashed rgba(35, 32, 28, 0.18);
+        }
+
+        .note-kicker {
+            font-size: 10px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #706659;
+            margin: 0 0 6px;
+        }
+
+        .note-title {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.9rem;
+            font-weight: 400;
+            margin: 0 0 14px;
+            line-height: 1.1;
+        }
+
+        .note-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid rgba(35, 32, 28, 0.14);
+            font-size: 11px;
+            color: #6b6257;
+        }
+
+        .note-close {
+            background: #23201c;
+            color: #f8f2e8;
+            border: none;
+            padding: 7px 14px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        /* Tag Input inside modal */
+        .tag-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid rgba(35, 32, 28, 0.3);
+            background: #fdfaf4;
+            font-family: 'Caveat', cursive;
+            font-size: 1.4rem;
+            color: #23201c;
+            margin-bottom: 16px;
+            outline: none;
+        }
+
+        .hidden-input {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="paper-grain"></div>
+    <div class="lamp-vignette"></div>
+
+    <!-- Opening Wax-Sealed Envelope Cover -->
+    <section class="envelope-cover" id="envelopeCover">
+        <div class="envelope-card">
+            <div class="envelope-flap">
+                <svg viewBox="0 0 420 110" preserveAspectRatio="none">
+                    <path d="M0,0 L210,98 L420,0" fill="none" stroke="rgba(35,32,28,0.22)" stroke-width="1.2" />
+                </svg>
+            </div>
+            <div class="envelope-kicker" id="envKicker">Open on Christmas Eve</div>
+            <h1 class="envelope-title" id="envTitle">For Riddhi</h1>
+            <p class="envelope-sub" id="envSub">A small pine tree to trim tonight</p>
+            <button class="wax-seal-btn" id="openEnvelopeBtn" type="button">open</button>
+            <div class="envelope-hint">Break the seal</div>
+        </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="app">
+        <header class="topbar">
+            <div>
+                <h1 class="brand-title" id="headerTitle">Our Christmas Tree</h1>
+                <span class="brand-sub" id="headerSub">for Riddhi, December 2026</span>
+            </div>
+            <div class="controls-row">
+                <button class="ink-btn" id="lightsBtn" type="button">lights: off</button>
+                <button class="ink-btn" id="lampsBtn" type="button">lamps: off</button>
+                <button class="ink-btn accent" id="shareBtn" type="button">save / share</button>
+            </div>
+        </header>
+
+        <!-- Left: Tree Stage -->
+        <section class="stage-wrap">
+            <div class="stage-status">
+                <span id="countReadout">0 ornaments hung</span>
+                <span id="modeReadout">drag or tap to place</span>
+            </div>
+
+            <div class="tree-canvas-box" id="treeCanvasBox">
+                <svg id="treeSvg" viewBox="0 0 420 540" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!-- Subtle letterpress / ink-bleed edge displacement -->
+                        <filter id="inkBleed" x="-8%" y="-8%" width="116%" height="116%">
+                            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"
+                                result="noise" />
+                            <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" xChannelSelector="R"
+                                yChannelSelector="G" />
+                        </filter>
+
+                        <!-- Soft offset drop shadow for physical ornament depth -->
+                        <filter id="ornShadow" x="-30%" y="-30%" width="160%" height="160%">
+                            <feDropShadow dx="2.2" dy="3.8" stdDeviation="2.2" flood-color="#14110e"
+                                flood-opacity="0.34" />
+                        </filter>
+
+                        <!-- Warm glow for lit fairy bulbs -->
+                        <filter id="bulbGlow" x="-120%" y="-120%" width="340%" height="340%">
+                            <feGaussianBlur stdDeviation="4.5" result="blur" />
+                            <feMerge>
+                                <feMergeNode in="blur" />
+                                <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                        </filter>
+                    </defs>
+
+                    <!-- Floor shadow -->
+                    <ellipse cx="210" cy="512" rx="92" ry="12" fill="rgba(35,32,28,0.12)" />
+
+                    <!-- Matte Terracotta Pot -->
+                    <g filter="url(#inkBleed)">
+                        <rect x="195" y="424" width="30" height="36" fill="#5e4332" />
+                        <path d="M164,454 L256,454 L245,512 L175,512 Z" fill="var(--terracotta)" stroke="#2b1e17"
+                            stroke-width="1.3" />
+                        <rect x="157" y="446" width="106" height="14" rx="2" fill="#b76243" stroke="#2b1e17"
+                            stroke-width="1.3" />
+                    </g>
+
+                    <!-- Back Pine Boughs (behind woven lights) -->
+                    <g id="treeBack" filter="url(#inkBleed)">
+                        <path
+                            d="M210,56 C192,102 162,140 134,174 C156,172 174,173 190,171 C156,214 118,256 82,294 C112,291 136,292 158,289 C120,338 78,382 48,422 C110,434 166,438 214,435 C268,438 320,432 374,418 C340,378 302,334 268,288 C292,290 315,288 338,290 C302,250 266,210 234,169 C252,171 271,170 290,172 C260,136 230,98 210,56 Z"
+                            fill="var(--pine-back)" />
+                        <path
+                            d="M210,64 C188,112 154,152 126,184 C154,183 182,182 210,183 C238,182 266,183 292,180 C262,146 232,106 210,64 Z"
+                            fill="var(--pine-mid)" />
+                        <path
+                            d="M210,148 C176,204 128,256 86,300 C134,303 176,302 212,301 C254,303 296,300 336,296 C294,250 248,198 210,148 Z"
+                            fill="var(--pine-mid)" />
+                        <path
+                            d="M210,256 C168,318 112,374 58,424 C126,435 178,436 216,434 C264,436 318,431 368,418 C316,368 260,312 210,256 Z"
+                            fill="var(--pine-mid)" />
+                    </g>
+
+                    <!-- String Lights Layer (Woven between back and front branch tips) -->
+                    <g id="lightsLayer" opacity="0.28">
+                        <path d="M162,148 Q210,174 260,144" fill="none" stroke="#2c2620" stroke-width="1.4" />
+                        <path d="M126,232 Q212,272 296,226" fill="none" stroke="#2c2620" stroke-width="1.4" />
+                        <path d="M96,318 Q208,366 328,312" fill="none" stroke="#2c2620" stroke-width="1.4" />
+                        <path d="M74,398 Q212,438 350,392" fill="none" stroke="#2c2620" stroke-width="1.4" />
+                        <g id="bulbsGroup"></g>
+                    </g>
+
+                    <!-- Front Overlapping Pine Tips (gives woven 3D depth over lights) -->
+                    <g id="treeFrontTips" filter="url(#inkBleed)">
+                        <path d="M150,162 C164,154 180,152 194,164 C178,176 160,174 150,162 Z"
+                            fill="var(--pine-front)" />
+                        <path d="M236,154 C252,148 268,150 278,162 C264,172 246,168 236,154 Z"
+                            fill="var(--pine-front)" />
+                        <path d="M114,254 C132,244 152,245 166,260 C148,274 128,270 114,254 Z"
+                            fill="var(--pine-front)" />
+                        <path d="M242,248 C264,238 286,240 302,256 C284,269 258,266 242,248 Z"
+                            fill="var(--pine-front)" />
+                        <path d="M84,344 C108,332 132,334 148,352 C126,368 100,364 84,344 Z" fill="var(--pine-front)" />
+                        <path d="M262,336 C286,324 314,326 334,344 C312,360 282,356 262,336 Z"
+                            fill="var(--pine-front)" />
+                        <path d="M168,392 C192,380 222,382 244,398 C220,414 190,412 168,392 Z"
+                            fill="var(--pine-front)" />
+                    </g>
+
+                    <!-- Draped Garlands Layer -->
+                    <g id="garlandsLayer"></g>
+                    <g id="garlandPreviewLayer"></g>
+
+                    <!-- Placed Ornaments & Tags Layer -->
+                    <g id="ornamentsLayer"></g>
+                </svg>
+            </div>
+
+            <!-- Micro-controls for currently selected ornament -->
+            <div class="micro-bar" id="microBar">
+                <button class="ink-btn" data-act="tiltLeft" type="button">tilt -</button>
+                <button class="ink-btn" data-act="tiltRight" type="button">tilt +</button>
+                <button class="ink-btn" data-act="scaleDown" type="button">size -</button>
+                <button class="ink-btn" data-act="scaleUp" type="button">size +</button>
+                <button class="ink-btn accent" data-act="flickOff" type="button">flick off</button>
+            </div>
+        </section>
+
+        <!-- Right: Linen Ornament Tray & Tools -->
+        <aside class="tray-panel">
+            <div class="section-kicker">
+                <span>Ornament Tray</span>
+                <span>drag onto tree</span>
+            </div>
+            <div class="ornament-grid" id="ornamentTray"></div>
+
+            <div class="tools-block">
+                <div class="section-kicker"><span>Drape & Personalize</span></div>
+                <div class="tool-row">
+                    <button class="ink-btn" id="garlandBeadsBtn" type="button">cranberry garland</button>
+                    <button class="ink-btn" id="garlandChainBtn" type="button">paper chain</button>
+                    <button class="ink-btn" id="undoGarlandBtn" type="button" style="display:none;">undo
+                        garland</button>
+                </div>
+                <div class="tool-row">
+                    <button class="ink-btn" id="writeTagBtn" type="button">write kraft tag</button>
+                    <button class="ink-btn" id="addPhotoBtn" type="button">add polaroid photo</button>
+                    <button class="ink-btn" id="clearTreeBtn" type="button">clear tree</button>
+                </div>
+                <p class="helper-note" id="trayHint">
+                    Drag ornaments onto the tree, drape garlands across branches, or tap any placed ornament to tilt,
+                    resize, or flick it off.
+                </p>
+            </div>
+
+            <input class="hidden-input" type="file" id="photoUploadInput" accept="image/*" />
+        </aside>
+    </main>
+
+    <!-- Write Kraft Tag Modal -->
+    <div class="modal-backdrop" id="tagModal">
+        <div class="paper-note">
+            <div class="washi-tape"></div>
+            <div class="note-kicker">Handwritten Kraft Tag</div>
+            <h2 class="note-title">Write something tiny</h2>
+            <input class="tag-input" id="tagInput" type="text" maxlength="26" placeholder="e.g. our first winter" />
+            <div class="note-footer">
+                <span>max 26 characters</span>
+                <div style="display:flex; gap:8px;">
+                    <button class="ink-btn" id="cancelTagBtn" type="button"
+                        style="color:#23201c; border-color:rgba(35,32,28,0.28);">cancel</button>
+                    <button class="note-close" id="confirmTagBtn" type="button">hang tag</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="whisper-toast" id="toast"></div>
+
+    <script>
+        /* =====================================================================
+           PERSONALIZE EVERYTHING HERE BEFORE DEPLOYING
+           ===================================================================== */
+        const CONFIG = {
+            recipientName: "Riddhi",
+            senderName: "Yash",
+            envelopeKicker: "Open on Christmas Eve",
+            envelopeSubtitle: "A small pine tree to trim tonight",
+            headerSubtitle: "for Riddhi, December 2026",
+            postcardCaption: "Merry Christmas, Riddhi — Dec 25, 2026",
+
+            // Put this image file in the same folder as index.html
+            presetPolaroids: [
+                "./WhatsApp Image 2026-12-25 at 12.29.51 AM.jpeg"
+            ],
+            customDoodleUrl: "" // Optional: e.g. "./my-sketch.png"
+        };
+
+        /* =====================================================================
+           ORNAMENT DEFINITIONS (Hand-cut flat SVG shapes)
+           ===================================================================== */
+        const ORNAMENT_TYPES = [
+            {
+                id: "star",
+                name: "Brass Star",
+                defaultPos: { x: 210, y: 56 },
+                render: () => `
+          <g filter="url(#inkBleed)">
+            <polygon points="0,-20 5,-6 19,-6 8,3 12,17 0,9 -12,17 -8,3 -19,-6 -5,-6" fill="#d49b38" stroke="#2a2117" stroke-width="1.3" stroke-linejoin="round"/>
+            <circle cx="0" cy="0" r="2.2" fill="#f7e6bd"/>
+          </g>`
+            },
+            {
+                id: "bauble-red",
+                name: "Crimson",
+                render: () => `
+          <g filter="url(#inkBleed)">
+            <line x1="0" y1="-22" x2="0" y2="-13" stroke="#2a2117" stroke-width="1.1"/>
+            <rect x="-4" y="-15" width="8" height="4" fill="#c89a42" stroke="#2a2117" stroke-width="1"/>
+            <circle cx="0" cy="0" r="13" fill="#9e3128" stroke="#2a2117" stroke-width="1.3"/>
+            <path d="M-8,-4 Q0,-9 8,-4" fill="none" stroke="#f4e6d2" stroke-width="1.2" opacity="0.65"/>
+            <circle cx="-4" cy="-5" r="2" fill="#f4e6d2" opacity="0.5"/>
+          </g>`
+            },
+            {
+                id: "bauble-ochre",
+                name: "Ochre",
+                render: () => `
+          <g filter="url(#inkBleed)">
+            <line x1="0" y1="-22" x2="0" y2="-13" stroke="#2a2117" stroke-width="1.1"/>
+            <rect x="-4" y="-15" width="8" height="4" fill="#8b6932" stroke="#2a2117" stroke-width="1"/>
+            <circle cx="0" cy="0" r="12.5" fill="#c88d32" stroke="#2a2117" stroke-width="1.3"/>
+            <path d="M-11,2 L11,2 M-9,7 L9,7" stroke="#f7eedc" stroke-width="1.1" opacity="0.6"/>
+          </g>`
+            },
+            {
+                id: "bell",
+                name: "Tin Bell",
+                render: () => `
+          <g filter="url(#inkBleed)">
+            <path d="M-11,10 C-11,-3 -7,-12 0,-12 C7,-12 11,-3 11,10 L14,13 L-14,13 Z" fill="#d9be83" stroke="#2a2117" stroke-width="1.3" stroke-linejoin="round"/>
+            <circle cx="0" cy="14" r="3.2" fill="#8a6228" stroke="#2a2117" stroke-width="1.1"/>
+            <circle cx="0" cy="-14" r="2.6" fill="none" stroke="#2a2117" stroke-width="1.2"/>
+          </g>`
+            },
+            {
+                id: "orange",
+                name: "Dried Orange",
+                render: () => `
+          <g filter="url(#inkBleed)">
+            <circle cx="0" cy="0" r="13.5" fill="#c7692b" stroke="#2a2117" stroke-width="1.3"/>
+            <circle cx="0" cy="0" r="10.5" fill="#df883c"/>
+            <g stroke="#f4e4c4" stroke-width="1.2">
+              <line x1="0" y1="-10" x2="0" y2="10"/>
+              <line x1="-10" y1="0" x2="10" y2="0"/>
+              <line x1="-7" y1="-7" x2="7" y2="7"/>
+              <line x1="7" y1="-7" x2="-7" y2="7"/>
+            </g>
+            <circle cx="0" cy="0" r="2.2" fill="#f4e4c4"/>
+          </g>`
+            },
+            {
+                id: "dove",
+                name: "Paper Dove",
+                render: () => `
+          <g filter="url(#inkBleed)">
+            <path d="M-15,4 C-10,-8 2,-10 13,-4 C8,2 10,8 15,11 C4,10 -4,11 -15,4 Z" fill="#f6efe3" stroke="#2a2117" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M-3,-2 C-8,-14 -1,-17 5,-7" fill="#ebe1cf" stroke="#2a2117" stroke-width="1.2"/>
+            <circle cx="8" cy="-4" r="1.2" fill="#2a2117"/>
+          </g>`
+            },
+            {
+                id: "candy",
+                name: "Candy Cane",
+                render: () => `
+          <g filter="url(#inkBleed)">
+            <path d="M-4,15 L-4,-6 C-4,-15 9,-15 9,-6" fill="none" stroke="#f7f1e7" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M-4,15 L-4,-6 C-4,-15 9,-15 9,-6" fill="none" stroke="#9e3128" stroke-width="6.5" stroke-dasharray="4 5" stroke-linecap="butt"/>
+            <path d="M-4,15 L-4,-6 C-4,-15 9,-15 9,-6" fill="none" stroke="#2a2117" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+          </g>`
+            },
+            {
+                id: "bow",
+                name: "Velvet Bow",
+                render: () => `
+          <g filter="url(#inkBleed)">
+            <path d="M-2,2 L-10,16 L-3,13 L0,2 Z M2,2 L10,16 L3,13 L0,2 Z" fill="#8f2922" stroke="#2a2117" stroke-width="1.1"/>
+            <path d="M0,0 C-10,-11 -18,-3 -13,4 C-9,8 -3,4 0,0 Z" fill="#a8342b" stroke="#2a2117" stroke-width="1.2"/>
+            <path d="M0,0 C10,-11 18,-3 13,4 C9,8 3,4 0,0 Z" fill="#a8342b" stroke="#2a2117" stroke-width="1.2"/>
+            <circle cx="0" cy="0" r="3.2" fill="#7c211b" stroke="#2a2117" stroke-width="1.1"/>
+          </g>`
+            },
+            {
+                id: "keepsake",
+                name: "Ink Charm",
+                render: () => {
+                    if (CONFIG.customDoodleUrl) {
+                        return `
+              <g>
+                <rect x="-16" y="-16" width="32" height="32" rx="3" fill="#f7f1e7" stroke="#2a2117" stroke-width="1.2"/>
+                <image href="${CONFIG.customDoodleUrl}" x="-14" y="-14" width="28" height="28" preserveAspectRatio="xMidYMid slice"/>
+              </g>`;
+                    }
+                    return `
+            <g filter="url(#inkBleed)">
+              <path d="M0,12 C-14,2 -16,-10 -7,-12 C-2,-13 0,-7 0,-7 C0,-7 2,-13 7,-12 C16,-10 14,2 0,12 Z" fill="#f5ede0" stroke="#9e3128" stroke-width="1.6"/>
+              <path d="M0,-4 L1.6,0 L5.6,0 L2.4,2.4 L3.6,6.2 L0,3.8 L-3.6,6.2 L-2.4,2.4 L-5.6,0 L-1.6,0 Z" fill="#9e3128"/>
+            </g>`;
+                }
+            },
+            {
+                id: "polaroid",
+                name: "Polaroid",
+                render: (item) => {
+                    const src = item && item.imgSrc ? item.imgSrc : (CONFIG.presetPolaroids[0] || "");
+                    return `
+            <g>
+              <line x1="0" y1="-29" x2="0" y2="-21" stroke="#2a2117" stroke-width="1.1"/>
+              <rect x="-19" y="-21" width="38" height="45" fill="#fbf7f0" stroke="#2a2117" stroke-width="1.2"/>
+              <rect x="-16" y="-18" width="32" height="32" fill="#d9cebd"/>
+              ${src
+                            ? `<image href="${src}" x="-16" y="-18" width="32" height="32" preserveAspectRatio="xMidYMid slice"/>`
+                            : `<path d="M-11,7 L-3,-3 L3,3 L8,-2 L13,7 Z" fill="#8b7e6b"/>
+                   <circle cx="-7" cy="-9" r="2.4" fill="#f7f1e7"/>`
+                        }
+            </g>`;
+                }
+            }
+        ];
+
+        function renderKraftTag(text) {
+            const safe = (text || "merry christmas").replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+            const w = Math.max(58, Math.min(130, safe.length * 6.4 + 22));
+            const hw = w / 2;
+            return `
+        <g filter="url(#inkBleed)">
+          <line x1="0" y1="-22" x2="0" y2="-12" stroke="#2a2117" stroke-width="1.1"/>
+          <path d="M${-hw + 7},-12 L${hw},-12 L${hw},12 L${-hw + 7},12 L${-hw},0 Z" fill="#dcc49e" stroke="#2a2117" stroke-width="1.2"/>
+          <circle cx="${-hw + 7}" cy="0" r="2.2" fill="#f4efe6" stroke="#2a2117" stroke-width="1"/>
+          <text x="4" y="4" text-anchor="middle" font-family="Caveat, cursive" font-size="13" fill="#23201c">${safe}</text>
+        </g>`;
+        }
+
+        /* =====================================================================
+           STATE & PERSISTENCE
+           ===================================================================== */
+        const STORAGE_KEY = "our_christmas_tree_v3";
+        let state = {
+            envelopeOpened: false,
+            lightsOn: false,
+            lampsOn: false,
+            ornaments: [], // { id, type, x, y, scale, rot, text?, imgSrc? }
+            garlands: []   // { id, style: 'beads'|'chain', x1, y1, x2, y2 }
+        };
+
+        let selectedId = null;
+        let garlandMode = null; // null | 'beads' | 'chain'
+        let dragState = null;
+        let garlandDraft = null;
+        let polaroidCounter = 0;
+
+        /* =====================================================================
+           DOM REFS
+           ===================================================================== */
+        const treeSvg = document.getElementById("treeSvg");
+        const ornamentsLayer = document.getElementById("ornamentsLayer");
+        const garlandsLayer = document.getElementById("garlandsLayer");
+        const garlandPreviewLayer = document.getElementById("garlandPreviewLayer");
+        const lightsLayer = document.getElementById("lightsLayer");
+        const bulbsGroup = document.getElementById("bulbsGroup");
+        const microBar = document.getElementById("microBar");
+        const toastEl = document.getElementById("toast");
+
+        /* =====================================================================
+           WEB AUDIO: SYNTHESIZED CRACKLING FIREPLACE (CLEAN FADE + SUSPEND)
+           ===================================================================== */
+        const FireplaceAudio = (() => {
+            let ctx = null;
+            let masterGain = null;
+            let crackleTimer = null;
+            let stopTimer = null;
+            let running = false;
+
+            function init() {
+                if (ctx) return;
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                ctx = new AudioCtx();
+                masterGain = ctx.createGain();
+                masterGain.gain.setValueAtTime(0, ctx.currentTime);
+                masterGain.connect(ctx.destination);
+
+                // Warm brown-noise hearth rumble
+                const bufferSize = ctx.sampleRate * 3;
+                const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const out = noiseBuffer.getChannelData(0);
+                let lastOut = 0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    out[i] = (lastOut + 0.02 * white) / 1.02;
+                    lastOut = out[i];
+                    out[i] *= 2.4;
+                }
+                const rumble = ctx.createBufferSource();
+                rumble.buffer = noiseBuffer;
+                rumble.loop = true;
+
+                const lp = ctx.createBiquadFilter();
+                lp.type = "lowpass";
+                lp.frequency.value = 180;
+
+                const rumbleGain = ctx.createGain();
+                rumbleGain.gain.value = 0.24;
+
+                rumble.connect(lp);
+                lp.connect(rumbleGain);
+                rumbleGain.connect(masterGain);
+                rumble.start();
+            }
+
+            function popCrackle() {
+                if (!ctx || !running) return;
+                const dur = 0.012 + Math.random() * 0.025;
+                const len = Math.floor(ctx.sampleRate * dur);
+                const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+                const data = buf.getChannelData(0);
+                for (let i = 0; i < len; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+                }
+                const src = ctx.createBufferSource();
+                src.buffer = buf;
+
+                const bp = ctx.createBiquadFilter();
+                bp.type = "bandpass";
+                bp.frequency.value = 1400 + Math.random() * 2600;
+                bp.Q.value = 1.4;
+
+                const g = ctx.createGain();
+                g.gain.value = 0.05 + Math.random() * 0.12;
+
+                src.connect(bp);
+                bp.connect(g);
+                g.connect(masterGain);
+                src.start();
+            }
+
+            function scheduleCrackles() {
+                if (!running) return;
+                popCrackle();
+                crackleTimer = setTimeout(scheduleCrackles, 90 + Math.random() * 480);
+            }
+
+            return {
+                start() {
+                    init();
+                    if (!ctx) return;
+                    clearTimeout(stopTimer);
+                    running = true;
+
+                    const rampUp = () => {
+                        if (!running) return;
+                        const now = ctx.currentTime;
+                        const current = masterGain.gain.value;
+                        masterGain.gain.cancelScheduledValues(now);
+                        masterGain.gain.setValueAtTime(current, now);
+                        masterGain.gain.linearRampToValueAtTime(0.35, now + 0.25);
+                        clearTimeout(crackleTimer);
+                        scheduleCrackles();
+                    };
+
+                    if (ctx.state === "suspended") {
+                        ctx.resume().then(rampUp);
+                    } else {
+                        rampUp();
+                    }
+                },
+                stop() {
+                    running = false;
+                    clearTimeout(crackleTimer);
+                    if (ctx && masterGain) {
+                        const now = ctx.currentTime;
+                        const current = masterGain.gain.value;
+                        masterGain.gain.cancelScheduledValues(now);
+                        masterGain.gain.setValueAtTime(current, now);
+                        masterGain.gain.linearRampToValueAtTime(0, now + 0.15);
+                        clearTimeout(stopTimer);
+                        stopTimer = setTimeout(() => {
+                            if (!running && ctx && ctx.state === "running") {
+                                ctx.suspend();
+                            }
+                        }, 180);
+                    }
+                }
+            };
+        })();
+
+        /* =====================================================================
+           INITIALIZE CONFIG TEXT & FAIRY LIGHTS
+           ===================================================================== */
+        function applyConfig() {
+            document.getElementById("envKicker").textContent = CONFIG.envelopeKicker;
+            document.getElementById("envTitle").textContent = `For ${CONFIG.recipientName}`;
+            document.getElementById("envSub").textContent = CONFIG.envelopeSubtitle;
+            document.getElementById("headerSub").textContent = CONFIG.headerSubtitle;
+
+            // Build fairy bulbs along the 4 light strands
+            const bulbCoords = [
+                [176, 155], [198, 162], [222, 161], [246, 151],
+                [146, 242], [174, 251], [204, 254], [236, 251], [266, 241], [284, 233],
+                [118, 329], [148, 340], [180, 346], [214, 347], [248, 343], [280, 334], [308, 322],
+                [98, 406], [134, 415], [172, 420], [212, 422], [252, 419], [290, 412], [326, 401]
+            ];
+            bulbsGroup.innerHTML = bulbCoords.map(([x, y], i) => {
+                const delay = (i * 0.23) % 2.4;
+                return `<circle class="fairy-bulb" cx="${x}" cy="${y}" r="3.4" fill="#ffe194" style="animation-delay:${delay}s" />`;
+            }).join("");
+        }
+
+        function loadState() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                if (saved && Array.isArray(saved.ornaments)) {
+                    state = { ...state, ...saved };
+                }
+            } catch (_) { }
+            if (state.envelopeOpened) {
+                document.getElementById("envelopeCover").classList.add("opened");
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (_) { }
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2800);
+        }
+
+        /* =====================================================================
+           COORDINATE HELPERS
+           ===================================================================== */
+        function clientToSvg(clientX, clientY, isTouch = false) {
+            const rect = treeSvg.getBoundingClientRect();
+            // Offset upward by ~42px on touch so thumb never hides the ornament
+            const yAdjusted = isTouch ? clientY - 42 : clientY;
+            const x = ((clientX - rect.left) / rect.width) * 420;
+            const y = ((yAdjusted - rect.top) / rect.height) * 540;
+            return {
+                x: Math.max(24, Math.min(396, x)),
+                y: Math.max(28, Math.min(485, y))
+            };
+        }
+
+        /* =====================================================================
+           RENDERING: GARLANDS, ORNAMENTS, LIGHTS
+           ===================================================================== */
+        function buildGarlandSvg(g, isPreview = false) {
+            const dx = g.x2 - g.x1;
+            const dy = g.y2 - g.y1;
+            const dist = Math.hypot(dx, dy);
+            const sag = Math.min(58, Math.max(14, dist * 0.28));
+            const mx = (g.x1 + g.x2) / 2;
+            const my = (g.y1 + g.y2) / 2 + sag;
+            const pathD = `M ${g.x1.toFixed(1)} ${g.y1.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${g.x2.toFixed(1)} ${g.y2.toFixed(1)}`;
+
+            const steps = Math.max(5, Math.floor(dist / 13));
+            let items = "";
+            for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                const bx = (1 - t) * (1 - t) * g.x1 + 2 * (1 - t) * t * mx + t * t * g.x2;
+                const by = (1 - t) * (1 - t) * g.y1 + 2 * (1 - t) * t * my + t * t * g.y2;
+                if (g.style === "beads") {
+                    const isGold = i % 3 === 0;
+                    items += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${isGold ? 2.4 : 3.4}" fill="${isGold ? '#d6a244' : '#9e3128'}" stroke="#241b15" stroke-width="0.7"/>`;
+                } else {
+                    // Paper chain alternating loops
+                    const angle = Math.atan2(
+                        2 * (1 - t) * (my - g.y1) + 2 * t * (g.y2 - my),
+                        2 * (1 - t) * (mx - g.x1) + 2 * t * (g.x2 - mx)
+                    ) * (180 / Math.PI);
+                    const col = i % 2 === 0 ? "#f2e7d5" : "#c88d32";
+                    items += `<rect x="${(bx - 5).toFixed(1)}" y="${(by - 2.6).toFixed(1)}" width="10" height="5.2" rx="2.5" fill="none" stroke="${col}" stroke-width="2.1" transform="rotate(${angle.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)})"/>`;
+                }
+            }
+            return `
+        <g opacity="${isPreview ? 0.65 : 0.96}" filter="url(#ornShadow)">
+          <path d="${pathD}" fill="none" stroke="#3a2f24" stroke-width="1.1" opacity="0.65"/>
+          ${items}
+        </g>`;
+        }
+
+        function renderAll() {
+            // Lights & Lamps
+            document.body.classList.toggle("lamps-on", state.lampsOn);
+            document.getElementById("lampsBtn").classList.toggle("active", state.lampsOn);
+            document.getElementById("lampsBtn").textContent = `lamps: ${state.lampsOn ? "on" : "off"}`;
+
+            document.getElementById("lightsBtn").classList.toggle("active", state.lightsOn);
+            document.getElementById("lightsBtn").textContent = `lights: ${state.lightsOn ? "on" : "off"}`;
+
+            lightsLayer.setAttribute("opacity", state.lightsOn ? "1" : "0.24");
+            bulbsGroup.querySelectorAll(".fairy-bulb").forEach(b => {
+                b.classList.toggle("lit", state.lightsOn);
+                b.setAttribute("filter", state.lightsOn ? "url(#bulbGlow)" : "");
+                b.setAttribute("fill", state.lightsOn ? "#ffe18e" : "#877a66");
+            });
+
+            // Garlands
+            garlandsLayer.innerHTML = state.garlands.map(g => buildGarlandSvg(g)).join("");
+            document.getElementById("undoGarlandBtn").style.display = state.garlands.length ? "inline-block" : "none";
+
+            // Ornaments
+            ornamentsLayer.innerHTML = state.ornaments.map(item => {
+                let inner = "";
+                if (item.type === "tag") {
+                    inner = renderKraftTag(item.text);
+                } else {
+                    const def = ORNAMENT_TYPES.find(o => o.id === item.type);
+                    inner = def ? def.render(item) : "";
+                }
+                const isSel = item.id === selectedId;
+                return `
+          <g class="placed-ornament" data-id="${item.id}" transform="translate(${item.x.toFixed(1)}, ${item.y.toFixed(1)})">
+            <g class="orn-sway" filter="url(#ornShadow)">
+              <g transform="rotate(${item.rot || 0}) scale(${item.scale || 1})">
+                ${isSel ? `<circle cx="0" cy="0" r="28" fill="none" stroke="var(--ink)" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.65"/>` : ""}
+                ${inner}
+              </g>
+            </g>
+          </g>`;
+            }).join("");
+
+            // Status & Micro-controls
+            const n = state.ornaments.length;
+            document.getElementById("countReadout").textContent = `${n} ornament${n === 1 ? "" : "s"} hung`;
+            microBar.classList.toggle("visible", Boolean(selectedId));
+        }
+
+        function addOrnament(type, x, y, extra = {}) {
+            const id = "orn_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+            const item = {
+                id,
+                type,
+                x,
+                y,
+                scale: 1,
+                rot: Math.round((Math.random() - 0.5) * 12),
+                ...extra
+            };
+            state.ornaments.push(item);
+            selectedId = id;
+            saveState();
+            renderAll();
+            const el = ornamentsLayer.querySelector(`[data-id="${id}"]`);
+            if (el) el.classList.add("just-placed");
+        }
+
+        /* =====================================================================
+           BUILD TRAY & DRAG-FROM-TRAY + TAP-TO-PLACE
+           ===================================================================== */
+        function buildTray() {
+            const tray = document.getElementById("ornamentTray");
+            tray.innerHTML = ORNAMENT_TYPES.map(o => `
+        <button class="tray-item" type="button" data-type="${o.id}">
+          <svg viewBox="-26 -28 52 56">${o.render({})}</svg>
+          <span>${o.name}</span>
+        </button>`).join("");
+
+            tray.querySelectorAll(".tray-item").forEach(btn => {
+                btn.addEventListener("pointerdown", e => {
+                    const type = btn.dataset.type;
+                    const isTouch = e.pointerType === "touch";
+                    const startX = e.clientX;
+                    const startY = e.clientY;
+                    let moved = false;
+                    let ghost = null;
+
+                    // Prepare preset polaroid image if configured
+                    let extra = {};
+                    if (type === "polaroid" && CONFIG.presetPolaroids.length) {
+                        extra.imgSrc = CONFIG.presetPolaroids[polaroidCounter % CONFIG.presetPolaroids.length];
+                        polaroidCounter++;
+                    }
+
+                    function onMove(ev) {
+                        if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 6) {
+                            moved = true;
+                            setGarlandMode(null);
+                            const def = ORNAMENT_TYPES.find(o => o.id === type);
+                            ghost = document.createElement("div");
+                            ghost.className = "drag-ghost";
+                            ghost.innerHTML = `<svg viewBox="-26 -28 52 56" width="58" height="58">${def.render(extra)}</svg>`;
+                            document.body.appendChild(ghost);
+                        }
+                        if (ghost) {
+                            ghost.style.left = ev.clientX + "px";
+                            ghost.style.top = (isTouch ? ev.clientY - 42 : ev.clientY) + "px";
+                        }
+                    }
+
+                    function onUp(ev) {
+                        window.removeEventListener("pointermove", onMove);
+                        window.removeEventListener("pointerup", onUp);
+                        if (ghost) ghost.remove();
+
+                        if (moved) {
+                            const rect = treeSvg.getBoundingClientRect();
+                            const yCheck = isTouch ? ev.clientY - 42 : ev.clientY;
+                            if (ev.clientX >= rect.left && ev.clientX <= rect.right && yCheck >= rect.top && yCheck <= rect.bottom) {
+                                const pt = clientToSvg(ev.clientX, ev.clientY, isTouch);
+                                addOrnament(type, pt.x, pt.y, extra);
+                            }
+                        } else {
+                            // Quick tap places ornament onto the tree automatically
+                            setGarlandMode(null);
+                            const def = ORNAMENT_TYPES.find(o => o.id === type);
+                            const px = def && def.defaultPos ? def.defaultPos.x : 155 + Math.random() * 110;
+                            const py = def && def.defaultPos ? def.defaultPos.y : 165 + Math.random() * 210;
+                            addOrnament(type, px, py, extra);
+                        }
+                    }
+
+                    window.addEventListener("pointermove", onMove);
+                    window.addEventListener("pointerup", onUp);
+                });
+            });
+        }
+
+        /* =====================================================================
+           STAGE INTERACTIONS: DRAG PLACED ORNAMENTS + DRAPE GARLANDS
+           ===================================================================== */
+        treeSvg.addEventListener("pointerdown", e => {
+            const isTouch = e.pointerType === "touch";
+
+            // Garland Draping Mode
+            if (garlandMode) {
+                const pt = clientToSvg(e.clientX, e.clientY, false);
+                garlandDraft = { style: garlandMode, x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y };
+                treeSvg.setPointerCapture(e.pointerId);
+                return;
+            }
+
+            // Check if grabbed a placed ornament
+            const ornEl = e.target.closest(".placed-ornament");
+            if (ornEl) {
+                const id = ornEl.dataset.id;
+                selectedId = id;
+                renderAll();
+                const item = state.ornaments.find(o => o.id === id);
+                if (!item) return;
+                dragState = { id, isTouch, pointerId: e.pointerId };
+                treeSvg.setPointerCapture(e.pointerId);
+            } else {
+                if (selectedId) {
+                    selectedId = null;
+                    renderAll();
+                }
+            }
+        });
+
+        treeSvg.addEventListener("pointermove", e => {
+            if (garlandDraft) {
+                const pt = clientToSvg(e.clientX, e.clientY, false);
+                garlandDraft.x2 = pt.x;
+                garlandDraft.y2 = pt.y;
+                garlandPreviewLayer.innerHTML = buildGarlandSvg(garlandDraft, true);
+                return;
+            }
+            if (dragState) {
+                const pt = clientToSvg(e.clientX, e.clientY, dragState.isTouch);
+                const item = state.ornaments.find(o => o.id === dragState.id);
+                if (item) {
+                    item.x = pt.x;
+                    item.y = pt.y;
+                    const el = ornamentsLayer.querySelector(`[data-id="${item.id}"]`);
+                    if (el) el.setAttribute("transform", `translate(${item.x.toFixed(1)}, ${item.y.toFixed(1)})`);
+                }
+            }
+        });
+
+        treeSvg.addEventListener("pointerup", e => {
+            if (garlandDraft) {
+                const dist = Math.hypot(garlandDraft.x2 - garlandDraft.x1, garlandDraft.y2 - garlandDraft.y1);
+                garlandPreviewLayer.innerHTML = "";
+                if (dist > 28) {
+                    state.garlands.push({ id: "gar_" + Date.now(), ...garlandDraft });
+                    saveState();
+                    renderAll();
+                }
+                garlandDraft = null;
+                return;
+            }
+            if (dragState) {
+                saveState();
+                dragState = null;
+            }
+        });
+
+        /* =====================================================================
+           MICRO-CONTROLS: TILT, RESIZE, FLICK OFF
+           ===================================================================== */
+        microBar.addEventListener("click", e => {
+            const btn = e.target.closest("[data-act]");
+            if (!btn || !selectedId) return;
+            const item = state.ornaments.find(o => o.id === selectedId);
+            if (!item) return;
+            const act = btn.dataset.act;
+
+            if (act === "tiltLeft") item.rot = (item.rot || 0) - 10;
+            if (act === "tiltRight") item.rot = (item.rot || 0) + 10;
+            if (act === "scaleDown") item.scale = Math.max(0.65, +((item.scale || 1) - 0.14).toFixed(2));
+            if (act === "scaleUp") item.scale = Math.min(1.65, +((item.scale || 1) + 0.14).toFixed(2));
+
+            if (act === "flickOff") {
+                const el = ornamentsLayer.querySelector(`[data-id="${item.id}"]`);
+                const removeId = item.id;
+                selectedId = null;
+                if (el) {
+                    el.classList.add("flicking");
+                    el.setAttribute("transform", `translate(${item.x + 85}, ${item.y - 45}) rotate(35)`);
+                }
+                setTimeout(() => {
+                    state.ornaments = state.ornaments.filter(o => o.id !== removeId);
+                    saveState();
+                    renderAll();
+                }, 260);
+                return;
+            }
+
+            saveState();
+            renderAll();
+        });
+
+        /* =====================================================================
+           BUTTONS: ENVELOPE, LIGHTS, LAMPS, GARLAND, TAGS, PHOTO UPLOAD
+           ===================================================================== */
+        document.getElementById("openEnvelopeBtn").addEventListener("click", () => {
+            state.envelopeOpened = true;
+            saveState();
+            document.getElementById("envelopeCover").classList.add("opened");
+        });
+
+        document.getElementById("lightsBtn").addEventListener("click", () => {
+            state.lightsOn = !state.lightsOn;
+            saveState();
+            renderAll();
+        });
+
+        document.getElementById("lampsBtn").addEventListener("click", () => {
+            state.lampsOn = !state.lampsOn;
+            if (state.lampsOn) {
+                FireplaceAudio.start();
+                showToast("Lamps & hearth on");
+            } else {
+                FireplaceAudio.stop();
+            }
+            saveState();
+            renderAll();
+        });
+
+        function setGarlandMode(mode) {
+            garlandMode = garlandMode === mode ? null : mode;
+            document.getElementById("garlandBeadsBtn").classList.toggle("active", garlandMode === "beads");
+            document.getElementById("garlandChainBtn").classList.toggle("active", garlandMode === "chain");
+            document.getElementById("modeReadout").textContent = garlandMode
+                ? "drag across tree to drape"
+                : "drag or tap to place";
+        }
+
+        document.getElementById("garlandBeadsBtn").addEventListener("click", () => setGarlandMode("beads"));
+        document.getElementById("garlandChainBtn").addEventListener("click", () => setGarlandMode("chain"));
+        document.getElementById("undoGarlandBtn").addEventListener("click", () => {
+            state.garlands.pop();
+            saveState();
+            renderAll();
+        });
+
+        document.getElementById("clearTreeBtn").addEventListener("click", () => {
+            if (!state.ornaments.length && !state.garlands.length) return;
+            state.ornaments = [];
+            state.garlands = [];
+            selectedId = null;
+            saveState();
+            renderAll();
+            showToast("Tree cleared");
+        });
+
+        // Write Kraft Tag Modal
+        const tagModal = document.getElementById("tagModal");
+        const tagInput = document.getElementById("tagInput");
+        document.getElementById("writeTagBtn").addEventListener("click", () => {
+            tagInput.value = "";
+            tagModal.classList.add("open");
+            setTimeout(() => tagInput.focus(), 60);
+        });
+        document.getElementById("cancelTagBtn").addEventListener("click", () => tagModal.classList.remove("open"));
+        document.getElementById("confirmTagBtn").addEventListener("click", () => {
+            const val = tagInput.value.trim();
+            if (!val) return;
+            tagModal.classList.remove("open");
+            addOrnament("tag", 170 + Math.random() * 80, 210 + Math.random() * 140, { text: val });
+        });
+
+        // Add Custom Polaroid Photo from phone/computer
+        const photoInput = document.getElementById("photoUploadInput");
+        document.getElementById("addPhotoBtn").addEventListener("click", () => photoInput.click());
+        photoInput.addEventListener("change", e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                // Compress slightly so localStorage stays happy
+                const img = new Image();
+                img.onload = () => {
+                    const c = document.createElement("canvas");
+                    const size = 240;
+                    c.width = size;
+                    c.height = size;
+                    const ctx = c.getContext("2d");
+                    const minSide = Math.min(img.width, img.height);
+                    const sx = (img.width - minSide) / 2;
+                    const sy = (img.height - minSide) / 2;
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                    const dataUrl = c.toDataURL("image/jpeg", 0.78);
+                    addOrnament("polaroid", 160 + Math.random() * 100, 190 + Math.random() * 160, { imgSrc: dataUrl });
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+            photoInput.value = "";
+        });
+
+        /* =====================================================================
+           POSTCARD EXPORT & ONE-TAP MOBILE SHARE (WHATSAPP READY)
+           ===================================================================== */
+        async function inlineSvgImages(svgClone) {
+            const imgs = svgClone.querySelectorAll("image");
+            for (const im of imgs) {
+                const href = im.getAttribute("href");
+                if (!href || href.startsWith("data:")) continue;
+                try {
+                    const res = await fetch(href);
+                    const blob = await res.blob();
+                    const dataUrl = await new Promise(resolve => {
+                        const r = new FileReader();
+                        r.onload = () => resolve(r.result);
+                        r.readAsDataURL(blob);
+                    });
+                    im.setAttribute("href", dataUrl);
+                } catch (_) { }
+            }
+        }
+
+        document.getElementById("shareBtn").addEventListener("click", async () => {
+            const prevSelected = selectedId;
+            selectedId = null;
+            renderAll();
+
+            showToast("Printing postcard...");
+
+            const clone = treeSvg.cloneNode(true);
+            clone.setAttribute("width", "840");
+            clone.setAttribute("height", "1080");
+
+            // Bake CSS variables directly into SVG so standalone serialization preserves exact colors
+            const cs = getComputedStyle(document.body);
+            const vars = ["--pine-back", "--pine-mid", "--pine-front", "--terracotta", "--ink", "--paper"];
+            let styleText = ":root {";
+            vars.forEach(v => { styleText += `${v}:${cs.getPropertyValue(v).trim()};`; });
+            styleText += "}";
+            const styleNode = document.createElementNS("http://www.w3.org/2000/svg", "style");
+            styleNode.textContent = styleText;
+            clone.insertBefore(styleNode, clone.firstChild);
+
+            await inlineSvgImages(clone);
+
+            const xml = new XMLSerializer().serializeToString(clone);
+            const svgBlob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+            const url = URL.createObjectURL(svgBlob);
+
+            const img = new Image();
+            img.onload = async () => {
+                const W = 1080;
+                const H = 1350;
+                const canvas = document.createElement("canvas");
+                canvas.width = W;
+                canvas.height = H;
+                const ctx = canvas.getContext("2d");
+
+                // Postcard Paper Base
+                const isDark = state.lampsOn;
+                ctx.fillStyle = isDark ? "#191613" : "#f4efe6";
+                ctx.fillRect(0, 0, W, H);
+
+                if (isDark) {
+                    const grd = ctx.createRadialGradient(W / 2, H * 0.45, 40, W / 2, H * 0.45, 520);
+                    grd.addColorStop(0, "rgba(255, 198, 102, 0.20)");
+                    grd.addColorStop(1, "rgba(25, 22, 19, 0)");
+                    ctx.fillStyle = grd;
+                    ctx.fillRect(0, 0, W, H);
+                }
+
+                // Hairline Postcard Border
+                ctx.strokeStyle = isDark ? "rgba(239,231,218,0.22)" : "rgba(35,32,28,0.22)";
+                ctx.lineWidth = 2;
+                ctx.strokeRect(42, 42, W - 84, H - 84);
+
+                // Faux Postage Stamp (Top Right)
+                ctx.save();
+                ctx.translate(W - 168, 76);
+                ctx.strokeStyle = isDark ? "rgba(239,231,218,0.38)" : "rgba(35,32,28,0.35)";
+                ctx.setLineDash([5, 5]);
+                ctx.strokeRect(0, 0, 92, 108);
+                ctx.setLineDash([]);
+                ctx.fillStyle = "#9e3128";
+                ctx.fillRect(10, 10, 72, 88);
+                ctx.fillStyle = "#f4efe6";
+                ctx.font = "500 13px 'IBM Plex Mono', monospace";
+                ctx.textAlign = "center";
+                ctx.fillText("DEC 25", 46, 48);
+                ctx.fillText("2026", 46, 70);
+                ctx.restore();
+
+                // Draw Tree SVG centered
+                ctx.drawImage(img, (W - 840) / 2, 110, 840, 1080);
+                URL.revokeObjectURL(url);
+
+                // Caption at bottom
+                ctx.fillStyle = isDark ? "#efe7da" : "#23201c";
+                ctx.font = "italic 46px 'Instrument Serif', Georgia, serif";
+                ctx.textAlign = "center";
+                ctx.fillText(CONFIG.postcardCaption, W / 2, H - 106);
+
+                ctx.fillStyle = isDark ? "#b2a694" : "#6c6358";
+                ctx.font = "400 18px 'IBM Plex Mono', monospace";
+                ctx.fillText(`TRIMMED BY ${CONFIG.recipientName.toUpperCase()}`, W / 2, H - 68);
+
+                canvas.toBlob(async blob => {
+                    selectedId = prevSelected;
+                    renderAll();
+                    if (!blob) return;
+
+                    const file = new File([blob], "our-christmas-tree.png", { type: "image/png" });
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        try {
+                            await navigator.share({
+                                files: [file],
+                                title: "Our Christmas Tree",
+                                text: "Look how our tree turned out"
+                            });
+                            return;
+                        } catch (_) { }
+                    }
+
+                    // Desktop fallback download
+                    const a = document.createElement("a");
+                    a.href = URL.createObjectURL(blob);
+                    a.download = "our-christmas-tree.png";
+                    a.click();
+                    showToast("Postcard saved");
+                }, "image/png");
+            };
+            img.src = url;
+        });
+
+        /* =====================================================================
+           BOOT
+           ===================================================================== */
+        applyConfig();
+        loadState();
+        buildTray();
+        renderAll();
+    </script>
+</body>
+
+</html>
